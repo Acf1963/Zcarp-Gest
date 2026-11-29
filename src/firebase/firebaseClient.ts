@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth';
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocFromServer,
@@ -72,7 +73,7 @@ function createFirestoreInstance(firebaseApp: FirebaseApp | null): Firestore | n
   try {
     return initializeFirestore(
       firebaseApp,
-      { experimentalAutoDetectLongPolling: true },
+      { experimentalForceLongPolling: true },
       dbId
     );
   } catch {
@@ -153,6 +154,9 @@ export function isFirestoreOfflineError(error: unknown): boolean {
 
 export async function testConnection(): Promise<boolean> {
   if (!firestoreDb) return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return false;
+  }
   try {
     await getDocFromServer(doc(firestoreDb, 'test', 'connection'));
     return true;
@@ -187,7 +191,6 @@ export async function deleteAccreditedUserFromFirestore(user: User, recordId: st
   const docId = sanitizeId(recordId);
   const path = `workspaces/${uid}/accreditedUsers/${docId}`;
   try {
-    const { deleteDoc } = await import('firebase/firestore');
     await deleteDoc(doc(firestoreDb, 'workspaces', uid, 'accreditedUsers', docId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
@@ -200,7 +203,6 @@ export async function deleteClientFromFirestore(user: User, recordId: string): P
   const docId = sanitizeId(recordId);
   const path = `workspaces/${uid}/clients/${docId}`;
   try {
-    const { deleteDoc } = await import('firebase/firestore');
     await deleteDoc(doc(firestoreDb, 'workspaces', uid, 'clients', docId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
@@ -213,7 +215,6 @@ export async function deleteWoodSpeciesFromFirestore(user: User, recordId: strin
   const docId = sanitizeId(recordId);
   const path = `workspaces/${uid}/woodSpecies/${docId}`;
   try {
-    const { deleteDoc } = await import('firebase/firestore');
     await deleteDoc(doc(firestoreDb, 'workspaces', uid, 'woodSpecies', docId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
