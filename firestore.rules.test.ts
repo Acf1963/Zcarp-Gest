@@ -1,0 +1,98 @@
+/**
+ * Firestore Security Rules Verification Suite (Dirty Dozen Adversarial Payloads)
+ * Designed for @firebase/rules-unit-testing against firestore.rules
+ */
+export const dirtyDozenTestCases = [
+  {
+    name: '01. Unauthenticated Read Denied',
+    auth: null,
+    operation: 'GET',
+    path: '/workspaces/user1/logIntakes/rec1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '02. Unverified Email Write Denied',
+    auth: { uid: 'user1', token: { email_verified: false } },
+    operation: 'CREATE',
+    path: '/workspaces/user1',
+    payload: { ownerId: 'user1', sawmillName: 'Serração Test', exchangeRate: 925 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '03. Cross-Tenant Read Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'GET',
+    path: '/workspaces/user2/sales/sale1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '04. Identity Spoofing on Create Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'CREATE',
+    path: '/workspaces/user1/logIntakes/rec1',
+    payload: { ownerId: 'user2', loteCode: '#TR-1' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '05. Path ID Poisoning Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'CREATE',
+    path: '/workspaces/user1/logIntakes/bad$id.dots',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '06. Shadow Field Injection Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'CREATE',
+    path: '/workspaces/user1/sales/sale1',
+    payload: { ownerId: 'user1', isAdminApproved: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '07. Client Timestamp Forgery Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'CREATE',
+    path: '/workspaces/user1',
+    payload: { ownerId: 'user1', sawmillName: 'X', exchangeRate: 925, createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '08. Immutable Owner Mutation Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'UPDATE',
+    path: '/workspaces/user1/stockItems/stk1',
+    payload: { ownerId: 'user2' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '09. String Exhaustion Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'CREATE',
+    path: '/workspaces/user1/sales/sale1',
+    payload: { clienteNome: 'A'.repeat(5000) },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Invalid Enum Status Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'CREATE',
+    path: '/workspaces/user1/sales/sale1',
+    payload: { estado: 'Gratis' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Terminal State Bypass Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'UPDATE',
+    path: '/workspaces/user1/sales/salePaid',
+    payload: { estado: 'Aguarda Carga' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Blanket Cross-Tenant List Scraping Denied',
+    auth: { uid: 'user1', token: { email_verified: true } },
+    operation: 'LIST',
+    path: '/workspaces/user2/stockItems',
+    expected: 'PERMISSION_DENIED',
+  },
+];

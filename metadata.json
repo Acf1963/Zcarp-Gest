@@ -1,0 +1,6 @@
+{
+  "name": "Zcarp Gest — Gestão de Serração",
+  "description": "PWA offline-first para gestão de serração: entrada de toros, cubagem em m³, rendimento de corte, stock, vendas em AOA/USD e exportação XLSX/PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

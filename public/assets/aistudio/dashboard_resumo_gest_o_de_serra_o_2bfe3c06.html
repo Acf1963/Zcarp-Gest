@@ -1,0 +1,482 @@
+<!DOCTYPE html><html lang="pt"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard / Resumo — Gestão de Serração</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#1B6B3A',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCF2E4',
+        'on-success-container': '#0B3B1E',
+        'warning': '#9A5B13',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FDEFD9',
+        'on-warning-container': '#5C3405',
+        'offline': '#5D5F5C',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E8E8E4',
+        'on-offline-container': '#2F312E',
+        'light-primary': '#042F1A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E462F',
+        'light-on-primary-container': '#D9F2E1',
+        'light-secondary': '#7F5533',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE3',
+        'light-on-secondary-container': '#4A2809',
+        'light-tertiary': '#451C21',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#EFE9DF',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#FAF8F5',
+        'light-surface-dim': '#E8E3DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2EC',
+        'light-surface-container': '#EFEBE3',
+        'light-surface-container-high': '#E7E2D8',
+        'light-surface-container-highest': '#DFD9CE',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#E4DFD5',
+        'light-on-surface-variant': '#454745',
+        'light-outline': '#717972',
+        'light-outline-variant': '#D3CDC2',
+        'light-inverse-surface': '#2F312E',
+        'light-inverse-on-surface': '#F0F1ED',
+        'light-inverse-primary': '#A5D1B2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Subtle natural wood grain backdrop -->
+  <div class="min-h-[1024px] flex flex-col bg-cover bg-center bg-fixed" style="background-image: linear-gradient(rgba(239, 233, 223, 0.86), rgba(239, 233, 223, 0.88)), url(&#39;https://lh3.googleusercontent.com/aida/ALJJyrDPxIE_XKQEIqTf6bh-Snw1082e7O7bmUosOI7AEkYcW4tgC8JyYKU0yV9JQ0gNJ-zVv1VdVh2gtMThLEzMdbi9ooX6EuSt0MUHNFia-a6dzu-dTNL40iGzZ_EDfk-ULfDxKYu7B7l-wLRxHABUrJ3C3dksBHgYP3iQS-3K0a_XvFgdraAP9oDJZ5nJgWfIBQaMo_ryEk9Ft_vBv3KDh92GN9tgaH7npcNoW1DKnkwbnsnxfe7d&#39;);" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Utility Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant shadow-sm px-gutter-md lg:px-gutter-lg py-gutter-sm">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Brand & Mobile Drawer Trigger -->
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="toggleSidebar()" aria-label="Abrir menu de navegação" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">forest</span>
+            </div>
+            <div>
+              <div class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Serração Kwanza Verde</div>
+              <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Gestão de Serração • PWA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Search -->
+        <div class="hidden xl:flex flex-1 max-w-xs">
+          <label class="relative flex items-center w-full">
+            <span class="material-symbols-outlined absolute left-3 text-title-md text-light-outline pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" id="global-search" placeholder="Pesquisar lote, espécie ou cliente..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+        </div>
+
+        <!-- Exchange Rate, Connection Status & Import/Export Actions -->
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <!-- Editable Exchange Rate Widget -->
+          <div class="flex items-center gap-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded px-gutter-sm py-gutter-xs shadow-sm">
+            <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">currency_exchange</span>
+            <span class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">1 USD =</span>
+            <input type="number" id="exchange-rate-input" value="925.00" step="0.50" min="1" aria-label="Taxa de câmbio USD para Kwanza" class="w-20 border-0 border-b border-light-outline-variant bg-transparent p-0 text-right font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-0 tabular-nums">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Kz</span>
+          </div>
+
+          <!-- Connection Status Badge (clickable to cycle state) -->
+          <button type="button" id="sync-status-btn" onclick="cycleSyncStatus()" title="Clique para alternar estado de ligação" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container cursor-pointer transition-colors duration-state-change">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span id="sync-status-text" class="font-label text-label-md" data-design-text-token="label-md">Online</span>
+          </button>
+
+          <!-- Prominent Import/Export Buttons -->
+          <div class="hidden sm:flex items-center gap-gutter-xs">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+              <span data-design-text-token="label-md" class="text-label-md">Importar XLSX</span>
+            </button>
+            <button data-component-id="button-with-icon-outline" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">table_view</span>
+              <span data-design-text-token="label-md" class="text-label-md">Exportar XLSX</span>
+            </button>
+            <button data-component-id="button-with-icon-outline" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">picture_as_pdf</span>
+              <span data-design-text-token="label-md" class="text-label-md">Exportar PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- App Body: Sidebar + Main Content -->
+    <div class="flex flex-1">
+      <!-- Left Navigation Sidebar -->
+      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-light-surface border-r border-light-outline-variant min-h-[1024px] flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between lg:hidden pb-gutter-sm mb-gutter-sm border-b border-light-outline-variant">
+            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Navegação</span>
+            <button type="button" onclick="toggleSidebar()" aria-label="Fechar menu" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <nav aria-label="Navegação Principal" class="flex flex-col gap-gutter-xs">
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label shadow-sm">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+              <span class="text-label-lg" data-design-text-token="label-lg">Dashboard / Resumo</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">nature</span>
+              <span class="text-label-lg" data-design-text-token="label-lg">Entrada de Toros</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">carpenter</span>
+              <span class="text-label-lg" data-design-text-token="label-lg">Produção / Corte</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inventory_2</span>
+              <span class="text-label-lg" data-design-text-token="label-lg">Stock de Madeira</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_shipping</span>
+              <span class="text-label-lg" data-design-text-token="label-lg">Vendas &amp; Clientes</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">analytics</span>
+              <span class="text-label-lg" data-design-text-token="label-lg">Relatórios</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- PWA Offline Sync Info -->
+        <div class="p-gutter-md border-t border-light-outline-variant bg-light-surface-container-low">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">offline_pin</span>
+            <div>
+              <div class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">PWA Instalável</div>
+              <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Última sinc.: Hoje, 07:00</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Content -->
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+
+        <!-- Page Header + Date / Species Filter Bar -->
+        <section class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md lg:p-gutter-lg shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Dashboard / Resumo</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Visão geral de stock em m³, rendimento de corte e faturação em Kwanza e USD.</p>
+          </div>
+
+          <!-- Date & Species Filters -->
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <label class="flex items-center gap-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded px-gutter-sm py-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">calendar_month</span>
+              <select aria-label="Filtrar por período" class="border-0 bg-transparent p-0 pr-6 font-label text-label-md text-light-on-surface focus:ring-0">
+                <option>Novembro 2026</option>
+                <option>Outubro 2026</option>
+                <option>Últimos 90 dias</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded px-gutter-sm py-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">park</span>
+              <select id="species-filter" onchange="filterMovements()" aria-label="Filtrar por espécie" class="border-0 bg-transparent p-0 pr-6 font-label text-label-md text-light-on-surface focus:ring-0">
+                <option value="all">Todas as Espécies</option>
+                <option value="Mussivi">Mussivi</option>
+                <option value="Girassonde">Girassonde</option>
+                <option value="Undianunu">Undianunu</option>
+                <option value="Tacula">Tacula</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- 4 KPI Cards Grid -->
+        <section aria-label="Indicadores Principais" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <!-- KPI 1: Stock Total -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wide" data-design-text-token="label-md">Stock Total</h2>
+              <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">inventory_2</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">384,60 m³</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">1.420 peças serradas • 48 toros</p>
+            </div>
+          </article>
+
+          <!-- KPI 2: Entrada Mensal -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wide" data-design-text-token="label-md">Entrada Mensal</h2>
+              <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">nature</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">142,80 m³</p>
+              <p class="font-body text-body-sm text-success" data-design-text-token="body-sm">+12,4% vs mês anterior</p>
+            </div>
+          </article>
+
+          <!-- KPI 3: Produção / Rendimento -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wide" data-design-text-token="label-md">Produção</h2>
+              <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">carpenter</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">92,10 m³</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Rendimento: 64,5%</p>
+            </div>
+          </article>
+
+          <!-- KPI 4: Receita Mensal Dual Currency -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wide" data-design-text-token="label-md">Receita Mensal</h2>
+              <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">payments</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">18.450.000,00 Kz</p>
+              <p class="font-mono text-mono-sm text-light-secondary tabular-nums usd-converted" data-aoa="18450000" data-design-text-token="mono-sm">≈ $19,945.95 USD</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Recent Movements Table -->
+        <section class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md lg:p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Movimentos Recentes</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Entradas de toros, lotes serrados e expedições com contravalor automático em USD.</p>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">5 registos exibidos</span>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Data / Lote</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Operação</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Espécie &amp; Origem/Cliente</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Volume (m³)</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Valor (AOA / USD)</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant text-center"><span data-design-text-token="label-md">Estado</span></th>
+                </tr>
+              </thead>
+              <tbody id="movements-tbody" class="divide-y divide-light-outline-variant">
+                <tr data-species="Mussivi" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">#VD-2026-118</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">27 Nov 2026</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md font-label text-label-md text-light-primary" data-design-text-token="label-md">Venda / Expedição</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="font-body text-body-md text-light-on-surface font-bold" data-design-text-token="body-md">Mussivi (Tábuas 50mm)</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Construtora Bengo Lda</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">18,40 m³</td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <div class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">4.600.000,00 Kz</div>
+                    <div class="font-mono text-mono-sm text-light-secondary tabular-nums usd-converted" data-aoa="4600000" data-design-text-token="mono-sm">≈ $4,972.97 USD</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-center">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Confirmado</span>
+                  </td>
+                </tr>
+
+                <tr data-species="Girassonde" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">#TR-2026-084</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">26 Nov 2026</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md font-label text-label-md text-light-secondary" data-design-text-token="label-md">Entrada de Toros</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="font-body text-body-md text-light-on-surface font-bold" data-design-text-token="body-md">Girassonde (14 Toros)</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Concessão Cabinda Norte</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">24,60 m³</td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <div class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">2.952.000,00 Kz</div>
+                    <div class="font-mono text-mono-sm text-light-secondary tabular-nums usd-converted" data-aoa="2952000" data-design-text-token="mono-sm">≈ $3,191.35 USD</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-center">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Recebido</span>
+                  </td>
+                </tr>
+
+                <tr data-species="Undianunu" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">#PR-2026-051</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">26 Nov 2026</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Produção / Corte</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="font-body text-body-md text-light-on-surface font-bold" data-design-text-token="body-md">Undianunu (Vigas 100x200)</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Serra Principal • Rend. 66,2%</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">11,25 m³</td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <div class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">1.250.000,00 Kz</div>
+                    <div class="font-mono text-mono-sm text-light-secondary tabular-nums usd-converted" data-aoa="1250000" data-design-text-token="mono-sm">≈ $1,351.35 USD</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-center">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md" data-design-text-token="label-md">A Sincronizar</span>
+                  </td>
+                </tr>
+
+                <tr data-species="Tacula" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">#VD-2026-117</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">25 Nov 2026</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md font-label text-label-md text-light-primary" data-design-text-token="label-md">Venda / Expedição</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="font-body text-body-md text-light-on-surface font-bold" data-design-text-token="body-md">Tacula (Ripas &amp; Pranchas)</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Marcenaria Luanda Sul</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">9,80 m³</td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <div class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">2.744.000,00 Kz</div>
+                    <div class="font-mono text-mono-sm text-light-secondary tabular-nums usd-converted" data-aoa="2744000" data-design-text-token="mono-sm">≈ $2,966.49 USD</div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-center">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Confirmado</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      sidebar.classList.toggle('-translate-x-full');
+    }
+
+    const rateInput = document.getElementById('exchange-rate-input');
+    function updateCurrencyValues() {
+      const rate = parseFloat(rateInput.value) || 925;
+      document.querySelectorAll('.usd-converted').forEach(el => {
+        const aoa = parseFloat(el.dataset.aoa || '0');
+        const usd = aoa / rate;
+        el.textContent = '≈ $' + usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+      });
+    }
+    rateInput.addEventListener('input', updateCurrencyValues);
+    updateCurrencyValues();
+
+    let syncIndex = 0;
+    const syncStates = [
+      { label: 'Online', cls: 'bg-success-container text-on-success-container', dotCls: 'bg-success' },
+      { label: 'A Sincronizar', cls: 'bg-warning-container text-on-warning-container', dotCls: 'bg-warning' },
+      { label: 'Offline', cls: 'bg-offline-container text-on-offline-container', dotCls: 'bg-offline' }
+    ];
+    function cycleSyncStatus() {
+      syncIndex = (syncIndex + 1) % syncStates.length;
+      const s = syncStates[syncIndex];
+      const btn = document.getElementById('sync-status-btn');
+      const dot = document.getElementById('sync-status-dot');
+      const txt = document.getElementById('sync-status-text');
+      btn.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full cursor-pointer transition-colors duration-state-change ' + s.cls;
+      dot.className = 'w-2 h-2 rounded-full ' + s.dotCls;
+      txt.textContent = s.label;
+    }
+
+    function filterMovements() {
+      const species = document.getElementById('species-filter').value;
+      document.querySelectorAll('#movements-tbody tr').forEach(row => {
+        row.style.display = (species === 'all' || row.dataset.species === species) ? '' : 'none';
+      });
+    }
+  </script>
+
+
+</body></html>

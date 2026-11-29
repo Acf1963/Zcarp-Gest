@@ -1,0 +1,437 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isWorkspaceOwner(userId) {
+      return isOwner(userId)
+        && exists(/databases/$(database)/documents/workspaces/$(userId))
+        && get(/databases/$(database)/documents/workspaces/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    function isBoundedStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isNum(val) {
+      return val is int || val is float;
+    }
+
+    function isValidWorkspace(data) {
+      return data.keys().hasAll(['ownerId', 'sawmillName', 'exchangeRate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'sawmillName', 'exchangeRate', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedStr(data.sawmillName, 2, 120)
+        && isNum(data.exchangeRate) && data.exchangeRate > 0 && data.exchangeRate <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLogIntake(data) {
+      return data.keys().hasAll([
+          'ownerId', 'loteCode', 'dataEntrada', 'especie', 'fornecedor',
+          'comprimentoM', 'diametroCm', 'quantidade', 'volumeM3',
+          'custoUnitarioAoa', 'custoTotalAoa', 'estado', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'loteCode', 'dataEntrada', 'especie', 'fornecedor',
+          'comprimentoM', 'diametroCm', 'quantidade', 'volumeM3',
+          'custoUnitarioAoa', 'custoTotalAoa', 'estado', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedStr(data.loteCode, 2, 64)
+        && isBoundedStr(data.dataEntrada, 8, 32)
+        && isBoundedStr(data.especie, 2, 64)
+        && isBoundedStr(data.fornecedor, 2, 120)
+        && isNum(data.comprimentoM) && data.comprimentoM > 0 && data.comprimentoM <= 100
+        && isNum(data.diametroCm) && data.diametroCm > 0 && data.diametroCm <= 500
+        && isNum(data.quantidade) && data.quantidade >= 1 && data.quantidade <= 100000
+        && isNum(data.volumeM3) && data.volumeM3 >= 0 && data.volumeM3 <= 1000000
+        && isNum(data.custoUnitarioAoa) && data.custoUnitarioAoa >= 0 && data.custoUnitarioAoa <= 1000000000
+        && isNum(data.custoTotalAoa) && data.custoTotalAoa >= 0 && data.custoTotalAoa <= 1000000000000
+        && data.estado in ['Recebido', 'Em Corte', 'Processado']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProductionBatch(data) {
+      return data.keys().hasAll([
+          'ownerId', 'loteCode', 'sourceLogLoteCode', 'dataProducao', 'especie', 'produto',
+          'espessuraMm', 'larguraMm', 'comprimentoMm', 'pecas',
+          'volumeTorosEntradaM3', 'volumeSerradoM3', 'desperdicioSerrimM3',
+          'rendimentoPct', 'serraLinha', 'valorEstimadoAoa', 'estado', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'loteCode', 'sourceLogLoteCode', 'dataProducao', 'especie', 'produto',
+          'espessuraMm', 'larguraMm', 'comprimentoMm', 'pecas',
+          'volumeTorosEntradaM3', 'volumeSerradoM3', 'desperdicioSerrimM3',
+          'rendimentoPct', 'serraLinha', 'valorEstimadoAoa', 'estado', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedStr(data.loteCode, 2, 64)
+        && isBoundedStr(data.sourceLogLoteCode, 0, 64)
+        && isBoundedStr(data.dataProducao, 8, 32)
+        && isBoundedStr(data.especie, 2, 64)
+        && isBoundedStr(data.produto, 2, 120)
+        && isNum(data.espessuraMm) && data.espessuraMm > 0 && data.espessuraMm <= 2000
+        && isNum(data.larguraMm) && data.larguraMm > 0 && data.larguraMm <= 5000
+        && isNum(data.comprimentoMm) && data.comprimentoMm > 0 && data.comprimentoMm <= 30000
+        && isNum(data.pecas) && data.pecas >= 1 && data.pecas <= 1000000
+        && isNum(data.volumeTorosEntradaM3) && data.volumeTorosEntradaM3 > 0 && data.volumeTorosEntradaM3 <= 1000000
+        && isNum(data.volumeSerradoM3) && data.volumeSerradoM3 >= 0 && data.volumeSerradoM3 <= 1000000
+        && isNum(data.desperdicioSerrimM3) && data.desperdicioSerrimM3 >= 0 && data.desperdicioSerrimM3 <= 1000000
+        && isNum(data.rendimentoPct) && data.rendimentoPct >= 0 && data.rendimentoPct <= 100
+        && isBoundedStr(data.serraLinha, 2, 80)
+        && isNum(data.valorEstimadoAoa) && data.valorEstimadoAoa >= 0 && data.valorEstimadoAoa <= 1000000000000
+        && data.estado in ['Em Curso', 'Concluído']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStockItem(data) {
+      return data.keys().hasAll([
+          'ownerId', 'sku', 'especie', 'produto', 'espessuraMm', 'larguraMm',
+          'comprimentoMm', 'bitolaLabel', 'pecas', 'volumeM3',
+          'precoUnitarioAoa', 'valorStockAoa', 'localizacao', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'sku', 'especie', 'produto', 'espessuraMm', 'larguraMm',
+          'comprimentoMm', 'bitolaLabel', 'pecas', 'volumeM3',
+          'precoUnitarioAoa', 'valorStockAoa', 'localizacao', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedStr(data.sku, 2, 64)
+        && isBoundedStr(data.especie, 2, 64)
+        && isBoundedStr(data.produto, 2, 120)
+        && isNum(data.espessuraMm) && data.espessuraMm > 0 && data.espessuraMm <= 2000
+        && isNum(data.larguraMm) && data.larguraMm > 0 && data.larguraMm <= 5000
+        && isNum(data.comprimentoMm) && data.comprimentoMm > 0 && data.comprimentoMm <= 30000
+        && isBoundedStr(data.bitolaLabel, 3, 64)
+        && isNum(data.pecas) && data.pecas >= 0 && data.pecas <= 10000000
+        && isNum(data.volumeM3) && data.volumeM3 >= 0 && data.volumeM3 <= 1000000
+        && isNum(data.precoUnitarioAoa) && data.precoUnitarioAoa >= 0 && data.precoUnitarioAoa <= 1000000000
+        && isNum(data.valorStockAoa) && data.valorStockAoa >= 0 && data.valorStockAoa <= 1000000000000
+        && isBoundedStr(data.localizacao, 2, 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSaleOrder(data) {
+      return data.keys().hasAll([
+          'ownerId', 'faturaCode', 'dataVenda', 'clienteNome', 'clienteNif',
+          'clienteCidade', 'stockItemId', 'especie', 'materialDesc',
+          'volumeM3', 'pecas', 'precoUnitarioAoa', 'totalAoa', 'estado', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'faturaCode', 'dataVenda', 'clienteNome', 'clienteNif',
+          'clienteCidade', 'stockItemId', 'especie', 'materialDesc',
+          'volumeM3', 'pecas', 'precoUnitarioAoa', 'totalAoa', 'estado', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedStr(data.faturaCode, 2, 64)
+        && isBoundedStr(data.dataVenda, 8, 32)
+        && isBoundedStr(data.clienteNome, 2, 120)
+        && isBoundedStr(data.clienteNif, 4, 32)
+        && isBoundedStr(data.clienteCidade, 2, 80)
+        && isBoundedStr(data.stockItemId, 0, 128)
+        && isBoundedStr(data.especie, 2, 64)
+        && isBoundedStr(data.materialDesc, 2, 140)
+        && isNum(data.volumeM3) && data.volumeM3 > 0 && data.volumeM3 <= 1000000
+        && isNum(data.pecas) && data.pecas >= 0 && data.pecas <= 10000000
+        && isNum(data.precoUnitarioAoa) && data.precoUnitarioAoa >= 0 && data.precoUnitarioAoa <= 1000000000
+        && isNum(data.totalAoa) && data.totalAoa >= 0 && data.totalAoa <= 1000000000000
+        && data.estado in ['Aguarda Carga', 'Expedido', 'Pago']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAccreditedUser(data) {
+      return data.keys().hasAll([
+          'ownerId', 'nome', 'email', 'role', 'estado', 'pinEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'nome', 'email', 'role', 'estado', 'pinEnabled', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedStr(data.nome, 2, 120)
+        && isBoundedStr(data.email, 5, 160)
+        && data.role in ['Administrador', 'Gestor de Produção', 'Operador de Stock']
+        && data.estado in ['Ativo', 'Suspenso']
+        && data.pinEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClientRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'nome', 'nif', 'telefone', 'email', 'cidade', 'endereco', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'nome', 'nif', 'telefone', 'email', 'cidade', 'endereco', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedStr(data.nome, 2, 120)
+        && isBoundedStr(data.nif, 4, 32)
+        && isBoundedStr(data.telefone, 0, 40)
+        && isBoundedStr(data.email, 0, 160)
+        && isBoundedStr(data.cidade, 2, 80)
+        && isBoundedStr(data.endereco, 0, 180)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWoodSpeciesRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'nome', 'nomeCientifico',
+          'defaultLogCostAoaPerM3', 'defaultSawnPriceAoaPerM3', 'targetYieldPct',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'nome', 'nomeCientifico',
+          'defaultLogCostAoaPerM3', 'defaultSawnPriceAoaPerM3', 'targetYieldPct',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedStr(data.nome, 2, 64)
+        && isBoundedStr(data.nomeCientifico, 0, 120)
+        && isNum(data.defaultLogCostAoaPerM3) && data.defaultLogCostAoaPerM3 >= 0 && data.defaultLogCostAoaPerM3 <= 1000000000
+        && isNum(data.defaultSawnPriceAoaPerM3) && data.defaultSawnPriceAoaPerM3 >= 0 && data.defaultSawnPriceAoaPerM3 <= 1000000000
+        && isNum(data.targetYieldPct) && data.targetYieldPct >= 0 && data.targetYieldPct <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /workspaces/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidWorkspace(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidWorkspace(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['sawmillName', 'exchangeRate', 'updatedAt']);
+      allow delete: if false;
+
+      match /logIntakes/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isWorkspaceOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidLogIntake(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && existing().estado != 'Processado'
+          && isValidLogIntake(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'loteCode', 'dataEntrada', 'especie', 'fornecedor',
+            'comprimentoM', 'diametroCm', 'quantidade', 'volumeM3',
+            'custoUnitarioAoa', 'custoTotalAoa', 'estado', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && existing().estado != 'Processado';
+      }
+
+      match /productions/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isWorkspaceOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidProductionBatch(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && existing().estado != 'Concluído'
+          && isValidProductionBatch(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'loteCode', 'sourceLogLoteCode', 'dataProducao', 'especie', 'produto',
+            'espessuraMm', 'larguraMm', 'comprimentoMm', 'pecas',
+            'volumeTorosEntradaM3', 'volumeSerradoM3', 'desperdicioSerrimM3',
+            'rendimentoPct', 'serraLinha', 'valorEstimadoAoa', 'estado', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && existing().estado != 'Concluído';
+      }
+
+      match /stockItems/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isWorkspaceOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidStockItem(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidStockItem(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'sku', 'especie', 'produto', 'espessuraMm', 'larguraMm',
+            'comprimentoMm', 'bitolaLabel', 'pecas', 'volumeM3',
+            'precoUnitarioAoa', 'valorStockAoa', 'localizacao', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId);
+      }
+
+      match /sales/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isWorkspaceOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidSaleOrder(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && existing().estado != 'Pago'
+          && isValidSaleOrder(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'estado', 'clienteNome', 'clienteNif', 'clienteCidade', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && existing().estado != 'Pago';
+      }
+
+      match /accreditedUsers/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isWorkspaceOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidAccreditedUser(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidAccreditedUser(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'nome', 'email', 'role', 'estado', 'pinEnabled', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId);
+      }
+
+      match /clients/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isWorkspaceOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidClientRecord(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidClientRecord(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'nome', 'nif', 'telefone', 'email', 'cidade', 'endereco', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId);
+      }
+
+      match /woodSpecies/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isWorkspaceOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidWoodSpeciesRecord(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId)
+          && isValidWoodSpeciesRecord(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'nome', 'nomeCientifico',
+            'defaultLogCostAoaPerM3', 'defaultSawnPriceAoaPerM3', 'targetYieldPct',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && isValidId(recordId)
+          && isWorkspaceOwner(userId);
+      }
+    }
+  }
+}

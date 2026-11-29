@@ -1,0 +1,377 @@
+{
+  "entities": {
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Sawmill workspace configuration and exchange rate metadata owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sawmillName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "exchangeRate": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "sawmillName", "exchangeRate", "createdAt", "updatedAt"]
+    },
+    "LogIntake": {
+      "title": "LogIntake",
+      "description": "Roundwood log intake batch with cylindrical m3 volume calculation and AOA unit cost.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "loteCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "dataEntrada": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32
+        },
+        "especie": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "fornecedor": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "comprimentoM": { "type": "number" },
+        "diametroCm": { "type": "number" },
+        "quantidade": { "type": "number" },
+        "volumeM3": { "type": "number" },
+        "custoUnitarioAoa": { "type": "number" },
+        "custoTotalAoa": { "type": "number" },
+        "estado": {
+          "type": "string",
+          "enum": ["Recebido", "Em Corte", "Processado"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "loteCode",
+        "dataEntrada",
+        "especie",
+        "fornecedor",
+        "comprimentoM",
+        "diametroCm",
+        "quantidade",
+        "volumeM3",
+        "custoUnitarioAoa",
+        "custoTotalAoa",
+        "estado",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductionBatch": {
+      "title": "ProductionBatch",
+      "description": "Sawing production batch tracking input log volume, sawn output volume, sawdust waste, and yield percentage.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "loteCode": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "sourceLogLoteCode": { "type": "string", "maxLength": 64 },
+        "dataProducao": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "especie": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "produto": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "espessuraMm": { "type": "number" },
+        "larguraMm": { "type": "number" },
+        "comprimentoMm": { "type": "number" },
+        "pecas": { "type": "number" },
+        "volumeTorosEntradaM3": { "type": "number" },
+        "volumeSerradoM3": { "type": "number" },
+        "desperdicioSerrimM3": { "type": "number" },
+        "rendimentoPct": { "type": "number" },
+        "serraLinha": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "valorEstimadoAoa": { "type": "number" },
+        "estado": {
+          "type": "string",
+          "enum": ["Em Curso", "Concluído"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "loteCode",
+        "sourceLogLoteCode",
+        "dataProducao",
+        "especie",
+        "produto",
+        "espessuraMm",
+        "larguraMm",
+        "comprimentoMm",
+        "pecas",
+        "volumeTorosEntradaM3",
+        "volumeSerradoM3",
+        "desperdicioSerrimM3",
+        "rendimentoPct",
+        "serraLinha",
+        "valorEstimadoAoa",
+        "estado",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StockItem": {
+      "title": "StockItem",
+      "description": "Sawn timber inventory item tracked by species, dimensions, piece count, cubic volume, and AOA valuation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "especie": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "produto": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "espessuraMm": { "type": "number" },
+        "larguraMm": { "type": "number" },
+        "comprimentoMm": { "type": "number" },
+        "bitolaLabel": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "pecas": { "type": "number" },
+        "volumeM3": { "type": "number" },
+        "precoUnitarioAoa": { "type": "number" },
+        "valorStockAoa": { "type": "number" },
+        "localizacao": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "sku",
+        "especie",
+        "produto",
+        "espessuraMm",
+        "larguraMm",
+        "comprimentoMm",
+        "bitolaLabel",
+        "pecas",
+        "volumeM3",
+        "precoUnitarioAoa",
+        "valorStockAoa",
+        "localizacao",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SaleOrder": {
+      "title": "SaleOrder",
+      "description": "Customer timber sale and dispatch note record in AOA and m3.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "faturaCode": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "dataVenda": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "clienteNome": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "clienteNif": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "clienteCidade": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "stockItemId": { "type": "string", "maxLength": 128 },
+        "especie": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "materialDesc": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "volumeM3": { "type": "number" },
+        "pecas": { "type": "number" },
+        "precoUnitarioAoa": { "type": "number" },
+        "totalAoa": { "type": "number" },
+        "estado": {
+          "type": "string",
+          "enum": ["Aguarda Carga", "Expedido", "Pago"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "faturaCode",
+        "dataVenda",
+        "clienteNome",
+        "clienteNif",
+        "clienteCidade",
+        "stockItemId",
+        "especie",
+        "materialDesc",
+        "volumeM3",
+        "pecas",
+        "precoUnitarioAoa",
+        "totalAoa",
+        "estado",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccreditedUser": {
+      "title": "AccreditedUser",
+      "description": "Accredited operator or administrator authorized to access the Zcarp Gest sawmill workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Administrador", "Gestor de Produção", "Operador de Stock"]
+        },
+        "estado": {
+          "type": "string",
+          "enum": ["Ativo", "Suspenso"]
+        },
+        "pinEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "nome",
+        "email",
+        "role",
+        "estado",
+        "pinEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClientRecord": {
+      "title": "ClientRecord",
+      "description": "Registered customer profile with NIF, phone, city, and address for timber sales.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nome": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nif": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "telefone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "cidade": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "endereco": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "nome",
+        "nif",
+        "telefone",
+        "email",
+        "cidade",
+        "endereco",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WoodSpeciesRecord": {
+      "title": "WoodSpeciesRecord",
+      "description": "Registered wood species with default log cost, sawn price, and target sawing yield.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nome": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "nomeCientifico": { "type": "string", "maxLength": 120 },
+        "defaultLogCostAoaPerM3": { "type": "number" },
+        "defaultSawnPriceAoaPerM3": { "type": "number" },
+        "targetYieldPct": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "nome",
+        "nomeCientifico",
+        "defaultLogCostAoaPerM3",
+        "defaultSawnPriceAoaPerM3",
+        "targetYieldPct",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/workspaces/{userId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Root workspace configuration owned by the authenticated user."
+    },
+    "/workspaces/{userId}/logIntakes/{recordId}": {
+      "schema": { "$ref": "#/entities/LogIntake" },
+      "description": "Log intake batches belonging to the workspace owner."
+    },
+    "/workspaces/{userId}/productions/{recordId}": {
+      "schema": { "$ref": "#/entities/ProductionBatch" },
+      "description": "Sawing production batches belonging to the workspace owner."
+    },
+    "/workspaces/{userId}/stockItems/{recordId}": {
+      "schema": { "$ref": "#/entities/StockItem" },
+      "description": "Sawn timber inventory items belonging to the workspace owner."
+    },
+    "/workspaces/{userId}/sales/{recordId}": {
+      "schema": { "$ref": "#/entities/SaleOrder" },
+      "description": "Customer sales and dispatch orders belonging to the workspace owner."
+    },
+    "/workspaces/{userId}/accreditedUsers/{recordId}": {
+      "schema": { "$ref": "#/entities/AccreditedUser" },
+      "description": "Accredited sawmill users and roles strictly isolated to the workspace owner."
+    },
+    "/workspaces/{userId}/clients/{recordId}": {
+      "schema": { "$ref": "#/entities/ClientRecord" },
+      "description": "Registered sawmill customers strictly isolated to the workspace owner."
+    },
+    "/workspaces/{userId}/woodSpecies/{recordId}": {
+      "schema": { "$ref": "#/entities/WoodSpeciesRecord" },
+      "description": "Registered timber species catalog strictly isolated to the workspace owner."
+    }
+  }
+}

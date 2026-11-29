@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --color-success: #1B6B3A;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #DCF2E4;
+  --color-on-success-container: #0B3B1E;
+  --color-warning: #9A5B13;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FDEFD9;
+  --color-on-warning-container: #5C3405;
+  --color-offline: #5D5F5C;
+  --color-on-offline: #FFFFFF;
+  --color-offline-container: #E8E8E4;
+  --color-on-offline-container: #2F312E;
+  --color-light-primary: #042F1A;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #1E462F;
+  --color-light-on-primary-container: #D9F2E1;
+  --color-light-secondary: #7F5533;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFEDE3;
+  --color-light-on-secondary-container: #4A2809;
+  --color-light-tertiary: #451C21;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #EFE9DF;
+  --color-light-on-background: #1A1C1A;
+  --color-light-surface: #FAF8F5;
+  --color-light-surface-dim: #E8E3DA;
+  --color-light-surface-bright: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F5F2EC;
+  --color-light-surface-container: #EFEBE3;
+  --color-light-surface-container-high: #E7E2D8;
+  --color-light-surface-container-highest: #DFD9CE;
+  --color-light-on-surface: #1A1C1A;
+  --color-light-surface-variant: #E4DFD5;
+  --color-light-on-surface-variant: #454745;
+  --color-light-outline: #717972;
+  --color-light-outline-variant: #D3CDC2;
+
+  --font-display: "Archivo", sans-serif;
+  --font-headline: "Archivo", sans-serif;
+  --font-title: "Lato", sans-serif;
+  --font-body: "Lato", sans-serif;
+  --font-label: "Lato", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+}
+
+@layer base {
+  html {
+    font-family: "Lato", sans-serif;
+    color: #1A1C1A;
+    background-color: #EFE9DF;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.wood-backdrop {
+  background-image:
+    linear-gradient(rgba(239, 233, 223, 0.68), rgba(239, 233, 223, 0.72)),
+    url('./assets/images/wood_grain_backdrop_1795797449712.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.glass-surface {
+  background-color: rgba(250, 248, 245, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-card {
+  background-color: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-subtle {
+  background-color: rgba(245, 242, 236, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}

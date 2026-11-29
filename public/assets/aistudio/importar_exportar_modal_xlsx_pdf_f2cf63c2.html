@@ -1,0 +1,288 @@
+<!DOCTYPE html><html lang="pt"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Importar / Exportar Modal — Gestão de Serração</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#1B6B3A',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCF2E4',
+        'on-success-container': '#0B3B1E',
+        'warning': '#9A5B13',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FDEFD9',
+        'on-warning-container': '#5C3405',
+        'offline': '#5D5F5C',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E8E8E4',
+        'on-offline-container': '#2F312E',
+        'light-primary': '#042F1A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E462F',
+        'light-on-primary-container': '#D9F2E1',
+        'light-secondary': '#7F5533',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE3',
+        'light-on-secondary-container': '#4A2809',
+        'light-tertiary': '#451C21',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#EFE9DF',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#FAF8F5',
+        'light-surface-dim': '#E8E3DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2EC',
+        'light-surface-container': '#EFEBE3',
+        'light-surface-container-high': '#E7E2D8',
+        'light-surface-container-highest': '#DFD9CE',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#E4DFD5',
+        'light-on-surface-variant': '#454745',
+        'light-outline': '#717972',
+        'light-outline-variant': '#D3CDC2',
+        'light-inverse-surface': '#2F312E',
+        'light-inverse-on-surface': '#F0F1ED',
+        'light-inverse-primary': '#A5D1B2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Background Shell Context (Dimmed behind modal) -->
+  <div class="min-h-[1024px] flex flex-col bg-cover bg-center bg-fixed relative" style="background-image: linear-gradient(rgba(239, 233, 223, 0.86), rgba(239, 233, 223, 0.88)), url(&#39;https://lh3.googleusercontent.com/aida/ALJJyrDPxIE_XKQEIqTf6bh-Snw1082e7O7bmUosOI7AEkYcW4tgC8JyYKU0yV9JQ0gNJ-zVv1VdVh2gtMThLEzMdbi9ooX6EuSt0MUHNFia-a6dzu-dTNL40iGzZ_EDfk-ULfDxKYu7B7l-wLRxHABUrJ3C3dksBHgYP3iQS-3K0a_XvFgdraAP9oDJZ5nJgWfIBQaMo_ryEk9Ft_vBv3KDh92GN9tgaH7npcNoW1DKnkwbnsnxfe7d&#39;);" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Utility Bar -->
+    <header class="bg-light-surface border-b border-light-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">forest</span>
+          </div>
+          <div>
+            <div class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Serração Kwanza Verde</div>
+            <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Gestão de Serração • PWA</div>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md">Online</span>
+      </div>
+    </header>
+
+    <!-- Scrim Overlay & Centered Modal -->
+    <div class="flex-1 flex items-center justify-center p-gutter-md lg:p-gutter-xl bg-light-on-surface/50">
+      <section role="dialog" aria-modal="true" aria-labelledby="modal-title" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="bg-light-surface-bright text-light-on-surface border border-light-outline-variant rounded-xl shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col">
+        <!-- Modal Header -->
+        <header class="flex items-start justify-between gap-gutter-md px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface">
+          <div>
+            <h1 id="modal-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Importar / Exportar Folhas XLSX &amp; PDF</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Pré-visualize folhas Excel (.xlsx) carregadas ou configure relatórios financeiros em AOA e USD.</p>
+          </div>
+          <button type="button" aria-label="Fechar janela" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container cursor-pointer">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="px-gutter-lg pt-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex gap-gutter-sm">
+          <button type="button" id="m-tab-import" onclick="switchModalTab(&#39;import&#39;)" class="px-gutter-md py-gutter-sm border-b-2 border-light-primary font-label text-label-lg text-light-primary cursor-pointer">
+            <span data-design-text-token="label-lg">Importar XLSX (Pré-visualização)</span>
+          </button>
+          <button type="button" id="m-tab-export" onclick="switchModalTab(&#39;export&#39;)" class="px-gutter-md py-gutter-sm border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
+            <span data-design-text-token="label-lg">Exportar XLSX / PDF</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: XLSX Upload Preview -->
+        <div id="m-panel-import" class="p-gutter-lg flex flex-col gap-gutter-md">
+          <!-- Uploaded File Summary Banner -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-lg text-light-primary" aria-hidden="true">description</span>
+              <div>
+                <div class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Lote_Toros_Nov2026.xlsx</div>
+                <div class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Folha: &#34;Entrada_Toros&#34; • 38 linhas validadas • 0 erros de cubagem</div>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Pronto a Importar</span>
+          </div>
+
+          <!-- Preview Table of Uploaded Sheet -->
+          <div class="w-full overflow-x-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant">Linha</th>
+                  <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant">Espécie</th>
+                  <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant text-right">Comp. (m)</th>
+                  <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant text-right">Ø (cm)</th>
+                  <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant text-right">Volume (m³)</th>
+                  <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant text-right">Custo Total (Kz)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-mono text-mono-sm">
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm text-light-on-surface-variant">01</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface font-bold">Mussivi</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums">5,00</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums">72</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums text-light-primary font-bold">2,04 m³</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums">275.400,00 Kz</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm text-light-on-surface-variant">02</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface font-bold">Girassonde</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums">4,60</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums">65</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums text-light-primary font-bold">1,53 m³</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums">183.600,00 Kz</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm text-light-on-surface-variant">03</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface font-bold">Undianunu</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums">4,80</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums">60</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums text-light-primary font-bold">1,36 m³</td>
+                  <td class="px-gutter-md py-gutter-sm text-right tabular-nums">149.600,00 Kz</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Export XLSX / PDF Options -->
+        <div id="m-panel-export" class="hidden p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Tipo de Relatório</span>
+              <select class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+                <option>Resumo Mensal de Produção &amp; Stock</option>
+                <option>Inventário Completo por Espécie (m³)</option>
+                <option>Mapa de Vendas &amp; Faturação (AOA + USD)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Moeda no Relatório</span>
+              <select class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+                <option>Dupla Moeda (AOA + Contravalor USD)</option>
+                <option>Apenas Kwanza (AOA / Kz)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <footer class="flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Taxa aplicada: 1 USD = 925,00 Kz</span>
+          <div class="flex items-center gap-gutter-sm">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container cursor-pointer">
+              <span data-design-text-token="label-lg">Cancelar</span>
+            </button>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container cursor-pointer">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+              <span id="m-confirm-label" data-design-text-token="label-lg">Importar (38)</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function switchModalTab(tab) {
+      const pImp = document.getElementById('m-panel-import');
+      const pExp = document.getElementById('m-panel-export');
+      const tImp = document.getElementById('m-tab-import');
+      const tExp = document.getElementById('m-tab-export');
+      const btn = document.getElementById('m-confirm-label');
+      if (tab === 'import') {
+        pImp.classList.remove('hidden');
+        pExp.classList.add('hidden');
+        tImp.className = 'px-gutter-md py-gutter-sm border-b-2 border-light-primary font-label text-label-lg text-light-primary cursor-pointer';
+        tExp.className = 'px-gutter-md py-gutter-sm border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface cursor-pointer';
+        btn.textContent = 'Confirmar Importação (38 linhas)';
+      } else {
+        pImp.classList.add('hidden');
+        pExp.classList.remove('hidden');
+        tExp.className = 'px-gutter-md py-gutter-sm border-b-2 border-light-primary font-label text-label-lg text-light-primary cursor-pointer';
+        tImp.className = 'px-gutter-md py-gutter-sm border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface cursor-pointer';
+        btn.textContent = 'Gerar Relatório (XLSX / PDF)';
+      }
+    }
+  </script>
+
+
+</body></html>
