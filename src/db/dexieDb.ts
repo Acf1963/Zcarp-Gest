@@ -89,12 +89,15 @@ export async function updateAppSettings(patch: Partial<AppSettings>): Promise<Ap
 }
 
 export async function ensureDefaultAccreditedUsers(): Promise<void> {
-  const count = await db.accreditedUsers.count();
-  if (count > 0) return;
+  const existing = await db.accreditedUsers.toArray();
+  const hasActiveAdmin = existing.some(
+    (u) => u.role === 'Administrador' && u.estado === 'Ativo'
+  );
+  if (existing.length > 0 && hasActiveAdmin) return;
 
   const nowIso = new Date().toISOString();
-  const initialUsers: AccreditedUser[] = [
-    {
+  if (!hasActiveAdmin) {
+    await db.accreditedUsers.put({
       id: 'usr_admin_principal',
       nome: 'Administrador Zcarp',
       email: 'acfernandes.ia@gmail.com',
@@ -104,8 +107,11 @@ export async function ensureDefaultAccreditedUsers(): Promise<void> {
       syncStatus: 'pending',
       createdAtIso: nowIso,
       updatedAtIso: nowIso,
-    },
-    {
+    });
+  }
+
+  if (existing.length === 0) {
+    await db.accreditedUsers.put({
       id: 'usr_gestor_serracao',
       nome: 'Gestor de Produção',
       email: 'producao@zcarpgest.ao',
@@ -116,9 +122,8 @@ export async function ensureDefaultAccreditedUsers(): Promise<void> {
       syncStatus: 'pending',
       createdAtIso: nowIso,
       updatedAtIso: nowIso,
-    },
-  ];
-  await db.accreditedUsers.bulkPut(initialUsers);
+    });
+  }
 }
 
 export async function ensureDefaultClients(): Promise<void> {

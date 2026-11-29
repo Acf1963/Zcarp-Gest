@@ -173,11 +173,37 @@ export async function testConnection(): Promise<boolean> {
 export async function signInWithGoogle(): Promise<User> {
   if (!auth) {
     throw new Error(
-      'Configuração Firebase/Cloud em falta. Configure as variáveis VITE_FIREBASE_* ou use o acesso local.'
+      'Configuração Firebase/Cloud em falta. Configure as variáveis VITE_FIREBASE_* ou entre abaixo como Administrador (Acesso Local).'
     );
   }
-  const cred = await signInWithPopup(auth, googleProvider);
-  return cred.user;
+  try {
+    const cred = await signInWithPopup(auth, googleProvider);
+    return cred.user;
+  } catch (error) {
+    const code = (error as { code?: string })?.code || '';
+    const host = typeof window !== 'undefined' ? window.location.hostname : '';
+    if (code === 'auth/unauthorized-domain') {
+      throw new Error(
+        `Domínio "${host}" não autorizado no Firebase (Authentication → Settings → Authorized domains). Pode entrar já abaixo como Administrador (Acesso Local).`
+      );
+    }
+    if (code === 'auth/popup-blocked') {
+      throw new Error(
+        'O navegador bloqueou a janela de login Google. Permita pop-ups ou entre abaixo como Administrador (Acesso Local).'
+      );
+    }
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      throw new Error(
+        'Janela de autenticação Google fechada antes de concluir. Tente novamente ou use o Acesso Local abaixo.'
+      );
+    }
+    if (code === 'auth/operation-not-allowed') {
+      throw new Error(
+        'Login Google desativado no Firebase Console (Authentication → Sign-in method). Use o Acesso Local abaixo.'
+      );
+    }
+    throw error;
+  }
 }
 
 export async function signOutFirebase(): Promise<void> {

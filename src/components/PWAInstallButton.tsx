@@ -1,17 +1,37 @@
 import React, { useState } from 'react';
-import { Download, Smartphone, X } from 'lucide-react';
+import { Download, Lock, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
   compact?: boolean;
+  canInstall?: boolean;
+  pwaState?: ReturnType<typeof usePWAInstall>;
 }
 
-export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = false }) => {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
+  compact = false,
+  canInstall = false,
+  pwaState,
+}) => {
+  const internalState = usePWAInstall(canInstall);
+  const { isInstallable, isInstalled, isIOS, install } = pwaState ?? internalState;
   const [showGuide, setShowGuide] = useState(false);
 
   if (isInstalled) {
     return null;
+  }
+
+  if (!canInstall) {
+    return (
+      <div
+        className={`inline-flex items-center gap-1.5 rounded border border-light-outline-variant/70 bg-white/60 text-light-on-surface-variant font-bold ${
+          compact ? 'px-2.5 py-1 text-[11px]' : 'w-full px-3 py-2 text-[11px]'
+        }`}
+      >
+        <Lock className="w-3.5 h-3.5 shrink-0 text-light-outline" aria-hidden="true" />
+        <span>Instalação PWA restrita ao Administrador</span>
+      </div>
+    );
   }
 
   if (isInstallable) {

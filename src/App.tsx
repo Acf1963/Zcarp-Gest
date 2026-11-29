@@ -43,6 +43,7 @@ import {
   testConnection,
 } from './firebase/firebaseClient';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { usePWAInstall } from './hooks/usePWAInstall';
 import type {
   AccreditedUser,
   ActiveSession,
@@ -110,6 +111,8 @@ function SawmillAppShell() {
   const isOnline = useOnlineStatus();
 
   const [activeSession, setActiveSession] = useState<ActiveSession | null>(() => readStoredSession());
+  const isAdmin = activeSession?.role === 'Administrador';
+  const pwaInstall = usePWAInstall(isAdmin);
   const [authError, setAuthError] = useState<string | null>(null);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
@@ -195,6 +198,28 @@ function SawmillAppShell() {
       try {
         await seedInitialDataIfEmpty();
         if (mounted) await refreshLocalData();
+      } catch (err) {
+        console.error('Erro ao inicializar base de dados local:', err);
+        if (mounted) {
+          const nowIso = new Date().toISOString();
+          setAccreditedUsers((prev) =>
+            prev.length > 0
+              ? prev
+              : [
+                  {
+                    id: 'usr_admin_principal',
+                    nome: 'Administrador Zcarp',
+                    email: 'acfernandes.ia@gmail.com',
+                    role: 'Administrador',
+                    estado: 'Ativo',
+                    pinEnabled: false,
+                    syncStatus: 'pending',
+                    createdAtIso: nowIso,
+                    updatedAtIso: nowIso,
+                  },
+                ]
+          );
+        }
       } finally {
         if (mounted) setLoadingDb(false);
       }
@@ -1010,7 +1035,7 @@ function SawmillAppShell() {
               <div className="text-xs text-light-on-surface-variant mt-0.5">{lastSyncLabel}</div>
             </div>
 
-            <PWAInstallButton />
+            <PWAInstallButton canInstall={isAdmin} pwaState={pwaInstall} />
 
             {firebaseUser ? (
               <div className="pt-2 border-t border-light-outline-variant/80 flex flex-col gap-1.5">

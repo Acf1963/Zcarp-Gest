@@ -29,7 +29,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
   onLocalLogin,
   authError,
 }) => {
-  const activeUsers = accreditedUsers.filter((u) => u.estado === 'Ativo');
+  const activeUsers = React.useMemo(() => {
+    const active = accreditedUsers.filter((u) => u.estado === 'Ativo');
+    return [...active].sort((a, b) => {
+      if (a.role === 'Administrador' && b.role !== 'Administrador') return -1;
+      if (a.role !== 'Administrador' && b.role === 'Administrador') return 1;
+      return a.nome.localeCompare(b.nome);
+    });
+  }, [accreditedUsers]);
   const [selectedUserId, setSelectedUserId] = useState<string>(activeUsers[0]?.id || '');
   const [pinInput, setPinInput] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
@@ -241,7 +248,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
               disabled={!selectedUser}
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-light-outline-variant bg-white/85 hover:bg-white text-sm font-bold text-light-on-surface disabled:opacity-50 cursor-pointer transition-colors shadow-sm"
             >
-              <span>Entrar como Operador Local</span>
+              <span>
+                {selectedUser
+                  ? `Entrar como ${selectedUser.role} (Acesso Local)`
+                  : 'Entrar (Acesso Local)'}
+              </span>
               <ArrowRight className="w-4 h-4 text-light-primary" aria-hidden="true" />
             </button>
           </form>
