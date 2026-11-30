@@ -111,8 +111,7 @@ function SawmillAppShell() {
   const isOnline = useOnlineStatus();
 
   const [activeSession, setActiveSession] = useState<ActiveSession | null>(() => readStoredSession());
-  const isAdmin = activeSession?.role === 'Administrador';
-  const pwaInstall = usePWAInstall(isAdmin);
+  const pwaInstall = usePWAInstall(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
@@ -1050,7 +1049,7 @@ function SawmillAppShell() {
               <div className="text-xs text-light-on-surface-variant mt-0.5">{lastSyncLabel}</div>
             </div>
 
-            <PWAInstallButton canInstall={isAdmin} pwaState={pwaInstall} />
+            <PWAInstallButton canInstall={true} pwaState={pwaInstall} />
 
             {firebaseUser ? (
               <div className="pt-2 border-t border-light-outline-variant/80 flex flex-col gap-1.5">
