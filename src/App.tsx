@@ -394,13 +394,28 @@ function SawmillAppShell() {
     userId: string,
     patch: Partial<AccreditedUser>
   ) => {
+    const existing = await dexieDb.accreditedUsers.get(userId);
     await dexieDb.accreditedUsers.update(userId, {
       ...patch,
       syncStatus: 'pending',
       updatedAtIso: new Date().toISOString(),
     });
+    if (
+      existing &&
+      activeSession &&
+      existing.email.trim().toLowerCase() === activeSession.email.trim().toLowerCase()
+    ) {
+      const updatedSession: ActiveSession = {
+        ...activeSession,
+        nome: patch.nome ?? activeSession.nome,
+        email: patch.email ?? activeSession.email,
+        role: patch.role ?? activeSession.role,
+      };
+      setActiveSession(updatedSession);
+      persistSession(updatedSession);
+    }
     await refreshLocalData();
-    showToast('Permissões do utilizador atualizadas.');
+    showToast('Dados do utilizador atualizados.');
     if (isOnline && firebaseUser) {
       await runCloudSync();
     }

@@ -6,6 +6,7 @@ import {
   FileText,
   KeyRound,
   LogOut,
+  Pencil,
   Plus,
   RefreshCw,
   Shield,
@@ -13,6 +14,7 @@ import {
   Trees,
   UserPlus,
   Users,
+  X,
 } from 'lucide-react';
 import type {
   AccreditedUser,
@@ -90,6 +92,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [submittingUser, setSubmittingUser] = useState(false);
 
+  // Edit User Modal State
+  const [editingUser, setEditingUser] = useState<AccreditedUser | null>(null);
+  const [editNome, setEditNome] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editRole, setEditRole] = useState<UserRole>('Operador de Stock');
+  const [editEstado, setEditEstado] = useState<UserStatus>('Ativo');
+  const [editPinEnabled, setEditPinEnabled] = useState(false);
+  const [editPin, setEditPin] = useState('');
+  const [editError, setEditError] = useState<string | null>(null);
+  const [savingEditUser, setSavingEditUser] = useState(false);
+
   // New Wood Species Form
   const [spNome, setSpNome] = useState('');
   const [spCientifico, setSpCientifico] = useState('');
@@ -165,6 +178,63 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       setFormSuccess(`Utilizador "${cleanName}" credenciado com sucesso.`);
     } finally {
       setSubmittingUser(false);
+    }
+  };
+
+  const openEditUserModal = (usr: AccreditedUser) => {
+    setEditingUser(usr);
+    setEditNome(usr.nome);
+    setEditEmail(usr.email);
+    setEditRole(usr.role);
+    setEditEstado(usr.estado);
+    setEditPinEnabled(Boolean(usr.pinEnabled));
+    setEditPin(usr.localPin || '');
+    setEditError(null);
+  };
+
+  const handleSaveEditedUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUser) return;
+    setEditError(null);
+
+    const cleanName = editNome.trim();
+    const cleanEmail = editEmail.trim().toLowerCase();
+    const cleanPin = editPin.trim();
+
+    if (cleanName.length < 2) {
+      setEditError('Indique o nome completo do utilizador (mínimo 2 caracteres).');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setEditError('Indique um endereço de email válido.');
+      return;
+    }
+    if (
+      accreditedUsers.some(
+        (u) => u.id !== editingUser.id && u.email.trim().toLowerCase() === cleanEmail
+      )
+    ) {
+      setEditError('Já existe outro utilizador credenciado com este email.');
+      return;
+    }
+    if (editPinEnabled && !/^\d{4}$/.test(cleanPin)) {
+      setEditError('Quando o PIN está ativo, deve conter exatamente 4 dígitos numéricos.');
+      return;
+    }
+
+    setSavingEditUser(true);
+    try {
+      await onUpdateAccreditedUser(editingUser.id, {
+        nome: cleanName,
+        email: cleanEmail,
+        role: editRole,
+        estado: editEstado,
+        pinEnabled: editPinEnabled,
+        localPin: editPinEnabled ? cleanPin : undefined,
+      });
+      setEditingUser(null);
+    } finally {
+      setSavingEditUser(false);
     }
   };
 
@@ -612,22 +682,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       </button>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        disabled={!isAdmin || isSelf || isLastActiveAdmin}
-                        onClick={() => onDeleteAccreditedUser(usr.id)}
-                        title={
-                          isSelf
-                            ? 'Não pode remover o utilizador da sessão atual'
-                            : isLastActiveAdmin
-                              ? 'É necessário pelo menos um Administrador ativo'
-                              : 'Remover credenciação'
-                        }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant bg-white/85 text-xs font-bold text-light-error hover:bg-light-error-container disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Remover</span>
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          disabled={!isAdmin}
+                          onClick={() => openEditUserModal(usr)}
+                          title={
+                            isAdmin
+                              ? 'Editar dados, perfil e PIN do utilizador'
+                              : 'Apenas Administradores podem editar utilizadores'
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant bg-white/85 text-xs font-bold text-light-primary hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Editar</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!isAdmin || isSelf || isLastActiveAdmin}
+                          onClick={() => onDeleteAccreditedUser(usr.id)}
+                          title={
+                            isSelf
+                              ? 'Não pode remover o utilizador da sessão atual'
+                              : isLastActiveAdmin
+                                ? 'É necessário pelo menos um Administrador ativo'
+                                : 'Remover credenciação'
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant bg-white/85 text-xs font-bold text-light-error hover:bg-light-error-container disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Remover</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -784,6 +870,162 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </table>
         </div>
       </section>
+
+      {/* Edit Accredited User Modal */}
+      {editingUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-user-modal-title"
+        >
+          <div className="w-full max-w-lg rounded-2xl glass-surface border border-white/70 p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4 pb-3 border-b border-light-outline-variant/80">
+              <div>
+                <h3 id="edit-user-modal-title" className="font-headline text-lg font-bold text-light-on-surface">
+                  Editar Utilizador Credenciado
+                </h3>
+                <p className="text-xs text-light-on-surface-variant mt-0.5">
+                  Atualize os dados, permissões ou PIN local de acesso offline.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                aria-label="Fechar janela de edição"
+                className="p-1.5 rounded text-light-on-surface-variant hover:bg-white/70 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="mt-4 rounded-lg bg-light-error-container text-light-on-error-container px-4 py-2.5 text-xs font-bold">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEditedUser} className="mt-4 flex flex-col gap-4">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-bold text-light-on-surface">Nome Completo</span>
+                <input
+                  type="text"
+                  required
+                  value={editNome}
+                  onChange={(e) => setEditNome(e.target.value)}
+                  className="rounded-lg border border-light-outline-variant bg-white/90 px-3 py-2 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-bold text-light-on-surface">Email</span>
+                <input
+                  type="email"
+                  required
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
+                  className="rounded-lg border border-light-outline-variant bg-white/90 px-3 py-2 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
+                />
+              </label>
+
+              {(() => {
+                const isEditingSelf =
+                  editingUser.email.trim().toLowerCase() === activeSession.email.trim().toLowerCase();
+                const isEditingLastAdmin =
+                  editingUser.role === 'Administrador' &&
+                  editingUser.estado === 'Ativo' &&
+                  activeAdminCount <= 1;
+
+                return (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-bold text-light-on-surface">Função / Perfil</span>
+                      <select
+                        value={editRole}
+                        disabled={isEditingLastAdmin}
+                        onChange={(e) => setEditRole(e.target.value as UserRole)}
+                        className="rounded-lg border border-light-outline-variant bg-white/90 px-3 py-2 text-sm text-light-on-surface disabled:opacity-60"
+                      >
+                        {ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-bold text-light-on-surface">Estado</span>
+                      <select
+                        value={editEstado}
+                        disabled={isEditingSelf || isEditingLastAdmin}
+                        onChange={(e) => setEditEstado(e.target.value as UserStatus)}
+                        className="rounded-lg border border-light-outline-variant bg-white/90 px-3 py-2 text-sm text-light-on-surface disabled:opacity-60"
+                      >
+                        <option value="Ativo">Ativo</option>
+                        <option value="Suspenso">Suspenso</option>
+                      </select>
+                    </label>
+                  </div>
+                );
+              })()}
+
+              <div className="rounded-xl border border-light-outline-variant/80 bg-white/70 p-3.5 flex flex-col gap-3">
+                <label className="flex items-center gap-2 text-xs font-bold text-light-on-surface cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editPinEnabled}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setEditPinEnabled(next);
+                      if (!next) setEditPin('');
+                    }}
+                    className="rounded border-light-outline-variant accent-light-primary"
+                  />
+                  <span>Exigir PIN Local de 4 dígitos no acesso offline</span>
+                </label>
+
+                {editPinEnabled && (
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs font-bold text-light-on-surface flex items-center gap-1">
+                      <KeyRound className="w-3.5 h-3.5 text-light-secondary" aria-hidden="true" />
+                      <span>Novo PIN (4 dígitos numéricos)</span>
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      required
+                      placeholder="Ex: 1234"
+                      value={editPin}
+                      onChange={(e) => setEditPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                      className="rounded-lg border border-light-outline-variant bg-white px-3 py-2 font-mono text-sm tracking-[0.3em] text-light-on-surface tabular-nums focus:border-light-primary focus:outline-none"
+                    />
+                  </label>
+                )}
+              </div>
+
+              <div className="mt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="px-4 py-2 rounded-lg border border-light-outline-variant bg-white/85 text-sm font-bold text-light-on-surface hover:bg-white cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEditUser}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-light-primary text-light-on-primary text-sm font-bold hover:bg-light-primary-container disabled:opacity-50 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                  <span>{savingEditUser ? 'A guardar...' : 'Guardar Alterações'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
