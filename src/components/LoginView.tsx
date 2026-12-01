@@ -31,20 +31,24 @@ export const LoginView: React.FC<LoginViewProps> = ({
 }) => {
   const activeUsers = React.useMemo(() => {
     const active = accreditedUsers.filter((u) => u.estado === 'Ativo');
+    // Sort so Gestor de Produção is first (default selected)
     return [...active].sort((a, b) => {
-      if (a.role === 'Administrador' && b.role !== 'Administrador') return -1;
-      if (a.role !== 'Administrador' && b.role === 'Administrador') return 1;
+      if (a.role === 'Gestor de Produção' && b.role !== 'Gestor de Produção') return -1;
+      if (a.role !== 'Gestor de Produção' && b.role === 'Gestor de Produção') return 1;
       return a.nome.localeCompare(b.nome);
     });
   }, [accreditedUsers]);
-  const [selectedUserId, setSelectedUserId] = useState<string>(activeUsers[0]?.id || '');
+
+  const defaultUser = activeUsers.find((u) => u.role === 'Gestor de Produção') || activeUsers[0];
+  const [selectedUserId, setSelectedUserId] = useState<string>(defaultUser?.id || '');
   const [pinInput, setPinInput] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
 
   useEffect(() => {
     if (!activeUsers.some((u) => u.id === selectedUserId)) {
-      setSelectedUserId(activeUsers[0]?.id || '');
+      const preferred = activeUsers.find((u) => u.role === 'Gestor de Produção') || activeUsers[0];
+      setSelectedUserId(preferred?.id || '');
       setPinInput('');
     }
   }, [activeUsers, selectedUserId]);
@@ -132,7 +136,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               Iniciar Sessão
             </h2>
             <p className="text-xs text-light-on-surface-variant mt-0.5">
-              Entre com a sua conta Google para sincronização na cloud ou selecione um operador credenciado local.
+              Selecione o operador no menu abaixo ou entre com a sua conta Google.
             </p>
           </div>
 
@@ -146,120 +150,109 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </div>
           )}
 
-          {/* Google Cloud Auth */}
-          <div className="glass-card border border-light-outline-variant/80 rounded-xl p-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wide text-light-on-surface-variant">
-                Autenticação Cloud
+          {/* Single Card with Dropdown Login Form */}
+          <div className="glass-card border border-light-outline-variant/80 rounded-xl p-5 flex flex-col gap-4 shadow-sm">
+            <div className="flex items-center justify-between border-b border-light-outline-variant/70 pb-3">
+              <span className="text-xs font-bold uppercase tracking-wide text-light-on-surface-variant flex items-center gap-1.5">
+                <UserCheck className="w-4 h-4 text-light-primary" aria-hidden="true" />
+                <span>Acesso Local / Operador</span>
               </span>
-              <span className="text-xs font-bold text-light-primary">
-                Firebase + Firestore Sync
+              <span className="text-[11px] font-bold text-light-primary bg-light-primary/10 px-2.5 py-0.5 rounded-full">
+                Gestor de Produção (Predefinido)
               </span>
             </div>
+
+            <form onSubmit={handleLocalSubmit} className="flex flex-col gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-bold text-light-on-surface">
+                  Selecionar Utilizador (Drop-down)
+                </span>
+                <select
+                  value={selectedUserId}
+                  onChange={(e) => {
+                    setSelectedUserId(e.target.value);
+                    setPinInput('');
+                    setLocalError(null);
+                  }}
+                  className="rounded-lg border border-light-outline-variant bg-white px-3.5 py-2.5 text-sm font-bold text-light-on-surface focus:border-light-primary focus:outline-none cursor-pointer shadow-sm"
+                >
+                  {activeUsers.length === 0 ? (
+                    <option value="">Sem utilizadores ativos</option>
+                  ) : (
+                    activeUsers.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.nome} ({u.role}) — {u.email}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </label>
+
+              {selectedUser && (
+                <div className="glass-subtle border border-light-outline-variant/70 rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div className="font-bold text-light-on-surface">{selectedUser.nome}</div>
+                    <div className="text-light-on-surface-variant font-mono">{selectedUser.email}</div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-bold whitespace-nowrap">
+                    {selectedUser.pinEnabled && <Lock className="w-3 h-3" aria-hidden="true" />}
+                    {selectedUser.role}
+                  </span>
+                </div>
+              )}
+
+              {selectedUser?.pinEnabled && (
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-xs font-bold text-light-on-surface flex items-center gap-1.5">
+                    <KeyRound className="w-4 h-4 text-light-secondary" aria-hidden="true" />
+                    <span>PIN Local (4 dígitos)</span>
+                  </span>
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={4}
+                    required
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="••••"
+                    className="rounded-lg border border-light-outline-variant bg-white px-3 py-2.5 font-mono text-base tracking-[0.4em] text-light-on-surface focus:border-light-primary focus:outline-none tabular-nums"
+                  />
+                </label>
+              )}
+
+              <button
+                type="submit"
+                disabled={!selectedUser}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-light-primary text-light-on-primary text-sm font-bold hover:bg-light-primary-container disabled:opacity-50 cursor-pointer transition-colors shadow-sm"
+              >
+                <span>
+                  {selectedUser
+                    ? `Entrar como ${selectedUser.role}`
+                    : 'Entrar'}
+                </span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </form>
+          </div>
+
+          {/* Google Cloud Auth */}
+          <div className="pt-2 border-t border-light-outline-variant/70 flex flex-col gap-2">
             <button
               type="button"
               disabled={!isOnline || googleLoading || !isFirebaseConfigured}
               onClick={handleGoogleClick}
-              className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-light-primary text-light-on-primary text-sm font-bold hover:bg-light-primary-container disabled:opacity-50 cursor-pointer transition-colors shadow-sm"
+              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border border-light-outline-variant bg-white/85 hover:bg-white text-xs font-bold text-light-on-surface disabled:opacity-50 cursor-pointer transition-colors shadow-sm"
             >
-              <Cloud className="w-4 h-4" aria-hidden="true" />
+              <Cloud className="w-4 h-4 text-light-primary" aria-hidden="true" />
               <span>
                 {!isFirebaseConfigured
-                  ? 'Cloud não configurado (use acesso local)'
+                  ? 'Cloud não configurado'
                   : googleLoading
                     ? 'A autenticar com Google...'
-                    : isOnline
-                      ? 'Entrar com Conta Google'
-                      : 'Indisponível em Modo Offline'}
+                    : 'Entrar com Conta Google (Cloud Sync)'}
               </span>
             </button>
           </div>
-
-          <div className="relative flex items-center">
-            <div className="flex-grow border-t border-light-outline-variant/70" />
-            <span className="px-3 text-xs font-bold text-light-on-surface-variant uppercase">
-              ou acesso local / estaleiro
-            </span>
-            <div className="flex-grow border-t border-light-outline-variant/70" />
-          </div>
-
-          {/* Local Accredited Operator Auth */}
-          <form onSubmit={handleLocalSubmit} className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-bold text-light-on-surface flex items-center gap-1.5">
-                <UserCheck className="w-4 h-4 text-light-primary" aria-hidden="true" />
-                <span>Utilizador Credenciado</span>
-              </span>
-              <select
-                value={selectedUserId}
-                onChange={(e) => {
-                  setSelectedUserId(e.target.value);
-                  setPinInput('');
-                  setLocalError(null);
-                }}
-                className="rounded-lg border border-light-outline-variant bg-white/85 px-3 py-2.5 text-sm font-bold text-light-on-surface focus:border-light-primary focus:outline-none"
-              >
-                {activeUsers.length === 0 ? (
-                  <option value="">Sem utilizadores ativos</option>
-                ) : (
-                  activeUsers.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.nome} ({u.role}) — {u.email}
-                    </option>
-                  ))
-                )}
-              </select>
-            </label>
-
-            {selectedUser && (
-              <div className="glass-card border border-light-outline-variant/70 rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-                <div>
-                  <div className="font-bold text-light-on-surface">{selectedUser.nome}</div>
-                  <div className="text-light-on-surface-variant">{selectedUser.email}</div>
-                </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-bold whitespace-nowrap">
-                  {selectedUser.pinEnabled && <Lock className="w-3 h-3" aria-hidden="true" />}
-                  {selectedUser.role}
-                </span>
-              </div>
-            )}
-
-            {selectedUser?.pinEnabled && (
-              <label className="flex flex-col gap-1.5">
-                <span className="text-xs font-bold text-light-on-surface flex items-center gap-1.5">
-                  <KeyRound className="w-4 h-4 text-light-secondary" aria-hidden="true" />
-                  <span>PIN Local (4 dígitos)</span>
-                </span>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  required
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  placeholder="••••"
-                  className="rounded-lg border border-light-outline-variant bg-white/85 px-3 py-2.5 font-mono text-base tracking-[0.4em] text-light-on-surface focus:border-light-primary focus:outline-none tabular-nums"
-                />
-              </label>
-            )}
-
-            <button
-              type="submit"
-              disabled={!selectedUser}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-light-outline-variant bg-white/85 hover:bg-white text-sm font-bold text-light-on-surface disabled:opacity-50 cursor-pointer transition-colors shadow-sm"
-            >
-              <span>
-                {selectedUser
-                  ? `Entrar como ${selectedUser.role} (Acesso Local)`
-                  : 'Entrar (Acesso Local)'}
-              </span>
-              <ArrowRight className="w-4 h-4 text-light-primary" aria-hidden="true" />
-            </button>
-          </form>
-
-          <p className="text-xs text-light-on-surface-variant text-center">
-            Novos utilizadores e PINs locais são geridos em <strong>Definições &gt; Credenciar Utilizadores</strong>.
-          </p>
         </div>
       </div>
     </div>
